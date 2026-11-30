@@ -172,6 +172,11 @@ nav a:hover{
     width: 100%;
     overflow-x:auto;
 }
+table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
 .panel-title h2, .panel h2{
       font-size: 17px;
       margin-bottom: 7px;
