@@ -1,4 +1,3 @@
-
 const rovers=[
     {id: "R-01", zone: "Library", status: "Online", battery: 92, temperature: 32, sonar: 120, speed: 1.2, distance: 2.4},
     {id: "R-02", zone: "Admin Block", status: "Online", battery: 67, temperature: 32, sonar: 110, speed: 1.4, distance: 4.4},
@@ -32,8 +31,10 @@ function renderFleet(){
         `;
         row.addEventListener("click", ()=>{
             selectedRover=rover;
+            seedHistory();
+            updateSelectedRover();
             renderFleet();
-        })
+        });
         body.appendChild(row);
     })
 }
@@ -45,14 +46,55 @@ function updateDashboard(){
     const distance = rovers.reduce((sum,rover)=>sum+rover.distance, 0);
     document.getElementById("online-count").textContent=`${online}/${rovers.length}`;
     document.getElementById("average-battery").textContent=averageBattery.toFixed(0)+"%";
-    document.getElementById("distance").textcontent=distance.toFixed(1)+"km";
+    document.getElementById("distance").textContent=distance.toFixed(1)+"km";
     renderFleet();
 }
+
 document.getElementById("rover-search").addEventListener("input", renderFleet);
-window.addEventListener("load", updateDashboard);
+
+function updateSelectedRover(){
+    document.getElementById("selected-rover-label").textContent=selectedRover.id;
+    document.getElementById("battery-value").textContent=selectedRover.battery.toFixed(0)+"%";
+    document.getElementById("temperature-value").textContent=selectedRover.temperature.toFixed(1)+"C";
+    document.getElementById("sonar-value").textContent=selectedRover.sonar.toFixed(0)+"cm";
+    document.getElementById("speed-value").textContent=selectedRover.speed.toFixed(1)+"m/s";
+}
+function saveHistory(){
+    historyData.push({
+       timestamp: new Date(),
+       battery: selectedRover.battery,
+       temperature: selectedRover.temperature,
+       sonar: selectedRover.sonar,
+       speed: selectedRover.speed
+    });
+    if(historyData.length>10){
+        historyData.shift();
+
+    }
+}
+function seedHistory(){
+    historyData=[];
+    const now = new Date();
+    for(let i=9; i>=0; i--){
+    historyData.push({
+        timestamp: new Date(now-i * 1000),
+        battery: selectedRover.battery,
+        temperature: selectedRover.temperature,
+        sonar: selectedRover.sonar,
+        speed: selectedRover.speed
+    });
+}
+}
+function startNETRA(){
+    seedHistory();
+    updateSelectedRover();
+    updateDashboard();
+}
+window.addEventListener("load", startNETRA);
+
 
 function updateClock(){
-    
+
     const clock=document.getElementById("clock");
    
     if(clock) clock.textContent=new Date().toLocaleTimeString();
@@ -61,5 +103,3 @@ function updateClock(){
 updateClock();
 
 setInterval(updateClock,1000);
-
-
